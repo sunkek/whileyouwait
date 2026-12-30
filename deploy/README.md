@@ -61,10 +61,12 @@ docker compose -f docker-compose.prod.yml pull
 docker compose -f docker-compose.prod.yml up -d --wait --remove-orphans
 ```
 
-## Continuous deploy
+## Deploying
 
-Pushes to `main` build `ghcr.io/sunkek/whileyouwait-web` and deploy via the
-`deploy` job in `.github/workflows/images.yml`. It SSHes in as `deploy` with a
+Deploys are manual. A push to `main` builds
+`ghcr.io/sunkek/whileyouwait-web`; run the `build-images` workflow
+(`gh workflow run images.yml --ref main`) to ship it. The `deploy` job in
+`.github/workflows/images.yml` SSHes in as `deploy` with a
 key that `authorized_keys` pins to
 `command="/opt/ci-deploy.sh whileyouwait",restrict`, and sends only
 `WEB_TAG=<sha>`. The script refuses anything else, writes the tag into `.env`,
@@ -79,8 +81,9 @@ need `sudo` even though `deploy` created `/opt/whileyouwait` itself.
 Repo secrets: `DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`. Without
 `DEPLOY_SSH_KEY` the job no-ops and stays green.
 
-The weekly `puzzles` workflow commits new Root Cause dailies and dispatches the
-image build, so it deploys too.
+The weekly `puzzles` workflow commits new dailies but does not deploy them: it
+opens an issue asking for a deploy. The live site has about 90 days of Root
+Cause dailies from its last one.
 
 The host rate-limits SSH (`ufw limit`): about six connections in quick
 succession are refused for a minute. One deploy is one connection.

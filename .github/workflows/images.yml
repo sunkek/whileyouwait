@@ -1,11 +1,9 @@
 name: build-images
 
 # Build the web image (nginx serving the catalog and every game) and push it to
-# GHCR as ghcr.io/<owner>/whileyouwait-web, then roll it out on the host.
+# GHCR as ghcr.io/<owner>/whileyouwait-web. A manual run also rolls it out.
 # Only what goes into the image triggers a build: docs, check scripts and CI
-# changes don't redeploy the site. Tags and a manual run always build, and puzzles.yml
-# dispatches this workflow after extending the dailies, because its push can't
-# start other workflows.
+# changes don't redeploy the site. Tags and a manual run always build.
 on:
   push:
     branches: [main]
@@ -46,14 +44,18 @@ jobs:
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
 
-  # Continuous deploy. The host side is /opt/ci-deploy.sh, which the deploy key
+  # Deploys are manual: run this workflow from the Actions tab (or
+  # `gh workflow run images.yml --ref main`). A push to main only builds, so
+  # that nothing reaches production without a person asking for it.
+  #
+  # The host side is /opt/ci-deploy.sh, which the deploy key
   # is forced to run: it only accepts NAME_TAG=<sha> pairs, writes them into
   # /opt/whileyouwait/.env, then pulls and runs `up -d --wait`. Requires repo
   # secrets DEPLOY_HOST, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS; without
   # DEPLOY_SSH_KEY the job no-ops.
   deploy:
     needs: build-web
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: deploy-whileyouwait # never overlap two rollouts
     env:

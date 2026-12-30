@@ -4,9 +4,7 @@ name: puzzles
 # days so the list covers 90 days past today, drops days older than a week, and
 # appends new Timber days up to a year ahead, then commits both puzzles.js files.
 # Existing days are never regenerated (see each game's scripts/build-puzzles.mjs).
-# A push made with GITHUB_TOKEN
-# does not start other workflows, so this one dispatches the image build, which
-# deploys.
+# It does not deploy: deploys are manual, so it opens an issue asking for one.
 on:
   schedule:
     - cron: "17 3 * * 1"
@@ -14,7 +12,7 @@ on:
 
 permissions:
   contents: write
-  actions: write
+  issues: write
 
 concurrency: puzzles
 
@@ -27,7 +25,7 @@ jobs:
       - run: node services/root-cause/scripts/check-puzzles.mjs
       - run: node services/timber/scripts/build-puzzles.mjs extend 365 "$(nproc)"
       - run: node services/timber/scripts/check-generator.mjs
-      - name: Commit and deploy if changed
+      - name: Commit and ask for a deploy if changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -39,4 +37,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: extend precomputed dailies" -- services/root-cause/puzzles.js services/timber/puzzles.js
           git push
-          gh workflow run images.yml --ref main
+          title="Deploy the new dailies"
+          if [ -z "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" --body \
+              "The weekly job added dailies to main. Ship them with \`gh workflow run images.yml --ref main\`, then close this. The live site has about 90 days of dailies from its last deploy."
+          fi
