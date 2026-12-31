@@ -30,6 +30,14 @@ const mixed = load({ 'wyw-stats': JSON.stringify({ results: { poise: { [ago(1)]:
 assert.equal(mixed.average, 0.7, 'the mean skips results with no par credit');
 assert.equal(g.finished, 2); assert.equal(g.days, 1); assert.equal(g.run, 1);
 
+// A page left open past midnight still shows the day it was opened, so its result belongs to that day.
+let clock = '2026-12-30T23:50:00';
+const Clock = class extends Date { constructor(...a) { if (a.length) super(...a); else super(clock); } };
+const late = {}, open = load(late, Clock);
+clock = '2026-12-31T00:10:00';
+open.finish('poise', true, 1);
+assert.deepEqual(JSON.parse(late['wyw-stats']).results.poise, { '2026-12-30': 1 });
+
 const runs = (days) => { const results = { poise: Object.fromEntries(days.map(n => [ago(n), 0])) }; return load({ 'wyw-stats': JSON.stringify({ results }) }).summary(); };
 assert.equal(runs([0, 1, 2]).run, 3);
 assert.equal(runs([1, 2]).run, 2, 'a run survives until the day after');

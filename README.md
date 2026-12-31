@@ -37,6 +37,9 @@ supplied the design system, and decided how the site is hosted and measured.
   and the catalog stars and sorts favorites. A rating is also sent as an
   anonymous `rate` event. Nothing leaves the browser otherwise, so it all stays
   on one device.
+- **Open past midnight.** Phones keep tabs for days. When a game's tab is looked
+  at on a later day, `services/web/public/shared/newday.js` offers the new
+  daily; the catalog and stats just reload.
 - **Works offline.** A service worker (`services/web/public/sw.js`) caches the
   catalog and every game on the first visit, so all of them load without
   signal. It fetches from the network first, so a deploy shows up on the next
@@ -76,6 +79,8 @@ node services/chute/scripts/check-generator.mjs
 node services/web/scripts/check-track.mjs
 node services/web/scripts/check-daily.mjs
 node services/web/scripts/check-stats.mjs
+node services/web/scripts/check-newday.mjs
+node services/web/scripts/check-sw.mjs
 ```
 
 ## Layout

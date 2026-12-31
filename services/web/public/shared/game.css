@@ -13,7 +13,8 @@
      the board                  game-specific
      .controls                  the game's buttons, with an optional .note
      .result#result             h2#r-title, optional .note lines, textarea#r-share, .controls
-     details.rules              summary "How to play", then a ul */
+     details.rules              summary "How to play", then a ul
+   After it, on a tab left open past midnight: .newday, added by newday.js */
 
 :root {
   --bg: #FAF8F3; --tile: #FFFFFF; --empty: #F1ECE3; --line: #E4DCD0; --wire: #CFC6B7;
@@ -77,6 +78,7 @@ h1 { font-weight: 600; font-size: 28px; line-height: 1.2; letter-spacing: -0.02e
 .btn:disabled { opacity: 0.45; cursor: default; }
 select { font: 500 14px var(--font-body); padding: 7px 8px; border-radius: var(--radius-md); border: 1px solid var(--wire); background: var(--tile); color: var(--fg); }
 .btn:focus-visible, select:focus-visible, .tabs button:focus-visible { outline: none; box-shadow: var(--ring); }
+.newday { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; background: var(--tile); color: var(--fg); border: 1px solid var(--wire); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); font: 500 14px var(--font-body); white-space: nowrap; }
 .note { margin: 0; color: var(--muted); font-size: 13px; }
 
 .card, .result { border: 1px solid var(--line); background: var(--tile); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }

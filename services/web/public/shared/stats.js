@@ -27,12 +27,15 @@ const Stats = (() => {
   // The address that goes in a share text. The ref shows in the analytics how many visits shares bring.
   const link = game => `${location.origin}/${game}/?ref=share`;
 
-  // Record today's daily: score is the result against par (0 at par), or null when it earned no par credit.
+  // The day the page was opened, which is the day of the puzzle on it, even if it is finished after midnight.
+  const opened = dayKey(new Date());
+
+  // Record the page's daily: score is the result against par (0 at par), or null when it earned no par credit.
   // Then fit the share box to its text and offer sharing and the rating, on practice boards too.
   function finish(game, daily, score) {
     if (daily) {
-      const s = read(), days = s.results[game] = s.results[game] || {}, today = dayKey(new Date());
-      if (!(today in days)) { days[today] = score; write(s); }
+      const s = read(), days = s.results[game] = s.results[game] || {};
+      if (!(opened in days)) { days[opened] = score; write(s); }
     }
     const text = document.getElementById('r-share');
     if (text) text.rows = text.value.split('\n').length;
