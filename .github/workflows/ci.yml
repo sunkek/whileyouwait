@@ -27,6 +27,8 @@ jobs:
       - run: node services/web/scripts/check-track.mjs
       - run: node services/web/scripts/check-daily.mjs
       - run: node services/web/scripts/check-stats.mjs
+      - run: node services/web/scripts/check-newday.mjs
+      - run: node services/web/scripts/check-sw.mjs
 
   image:
     runs-on: ubuntu-latest
